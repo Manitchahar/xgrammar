@@ -2744,10 +2744,19 @@ instance__accepted__test_hostname_format = [
     (r"9", True),
     (r"a", True),
     (r"z", True),
+    (r"ab", True),
+    (r"a0", True),
+    (r"a.b", True),
     (r"www.github.com", True),
     (r"w-w-w.g-i-t-h-u-b.c-o-m", True),
     (r"ww-w.gi-th-ub.co-m", True),
     (r"w--ww.git---hub.co----m", True),
+    ("a" * 63, True),
+    ("a" + "-" * 61 + "a", True),
+    ("a" * 63 + ".example.org", True),
+    ("example." + "b" * 63, True),
+    ("a" * 63 + "." + "b" * 63, True),
+    (r"", False),
     (r".", False),
     (r"-", False),
     (r"-.", False),
@@ -2761,6 +2770,13 @@ instance__accepted__test_hostname_format = [
     (r"-f.", False),
     (r"g-.h", False),
     (r"-i.j", False),
+    ("a" * 64, False),
+    ("a" + "-" * 62 + "a", False),
+    ("-" + "a" * 62, False),
+    ("a" * 62 + "-", False),
+    ("a" * 64 + ".example.org", False),
+    ("example." + "b" * 64, False),
+    ("a" * 63 + "." + "b" * 64, False),
 ]
 
 
@@ -2771,6 +2787,21 @@ def test_hostname_format(instance: str, accepted: bool):
     check_schema_grammar_builds(schema)
 
     check_schema_with_instance(schema, '"' + instance + '"', is_accepted=accepted)
+
+
+def test_hostname_format_xml():
+    schema = {
+        "type": "object",
+        "properties": {"host": {"type": "string", "format": "hostname"}},
+        "required": ["host"],
+        "additionalProperties": False,
+    }
+    grammar = xgr.Grammar.from_ebnf(_json_schema_to_ebnf(schema, json_format="qwen_xml"))
+    for instance, accepted in instance__accepted__test_hostname_format:
+        assert (
+            _is_grammar_accept_string(grammar, f"<parameter=host>{instance}</parameter>")
+            == accepted
+        ), f"Unexpected XML result for hostname {instance!r}"
 
 
 instance__accepted__test_uuid_format = [

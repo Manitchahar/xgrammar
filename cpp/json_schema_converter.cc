@@ -3952,7 +3952,8 @@ std::optional<std::string> JSONSchemaConverter::JSONFormatToRegexPattern(
         "(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])"
         ")";
 
-    m["hostname"] = "^([a-z0-9]([a-z0-9-]*[a-z0-9])?)(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$";
+    m["hostname"] =
+        "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$";
     m["uuid"] = "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$";
 
     std::string schema_pat = "[a-zA-Z][a-zA-Z+\\.-]*";
